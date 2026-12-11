@@ -1,5 +1,5 @@
 // Switch to false when connecting to the Python backend.
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 // Fake reply from the project plan (used when USE_MOCK is true).
 const MOCK_REPLY = {
