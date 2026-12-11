@@ -1,0 +1,60 @@
+type,content,label
+message,"Dear customer, your KYC expires today. Update now at bit.ly/kyc-upd or your account will be blocked.",scam
+message,SBI ALERT: Your account will be suspended. Verify immediately at http://sbi-kyc-update.com/login,scam
+message,"Congratulations! You have won Rs 25,00,000 in the lucky draw. Claim your prize at tinyurl.com/win25",scam
+message,"Dear user, share the OTP you just received to confirm your refund.",scam
+message,Your electricity will be disconnected tonight at 9:30 pm. Call the officer immediately on the number below.,scam
+message,"HDFC Bank: Your PAN is not updated, account will be blocked today. Update at https://hdfcbnak.com/pan",scam
+message,We tried to deliver your parcel. Pay Rs 25 redelivery fee within 24 hours: http://203.0.113.45/track,scam
+message,You are selected for a reward of Rs 5000 cashback. Claim your reward now: cutt.ly/rwd5k,scam
+message,"Sir, I am from the bank. Please tell me your UPI PIN to stop the unauthorised transaction.",scam
+message,Your SIM will be disconnected in 2 hours. Legal action will follow. Click http://sim-verify.xyz,scam
+message,"Income tax refund of Rs 18,540 pending. Claim your refund at bit.ly/itr-refund. Act now.",scam
+message,Paytm KYC expired. Account will be frozen. Update: https://paytrn.com/kyc,scam
+message,Amazon: You have won a gift. Claim your gift at https://amaz0n-offers.in/claim,scam
+message,Urgent: your ICICI account will be closed. Enter your password at icici-bank-login.xyz to avoid it.,scam
+message,Reply with your OTP to receive your lottery winnings.,scam
+message,Dear customer your card will be blocked. Send your CVV and PIN to verify immediately.,scam
+message,Final notice: police case will be filed against you. Pay the penalty within 24 hours.,scam
+message,"Your electricity bill is unpaid, connection will be disconnected. Pay at http://www.sbi.co.in@pay-now.top/bill",scam
+message,"Congratulations, you are the winner of our festival lottery! Share your account details to receive the prize.",scam
+message,IRCTC refund pending of Rs 1240. Verify urgently at https://irctc-refund.online/claim,scam
+message,"Hi Mum, this is my new number. My phone broke. Can you send Rs 15,000 to this account for me?",scam
+message,Earn Rs 5000 daily from home by liking videos. Message us on Telegram to join.,scam
+message,Your account has a problem. Please contact our support team on the number given in this link: shorturl.at/hjk12,scam
+link,http://sbi-kyc-update.com/login,scam
+link,https://bit.ly/3xYzAbc,scam
+link,http://192.0.2.14/secure/hdfc,scam
+link,http://www.hdfcbank.com@evil-site.top/netbanking,scam
+link,https://paytm-rewards-claim.xyz,scam
+link,http://amaz0n-support.in/refund,scam
+message,Your OTP is 482913. Valid for 10 minutes. Never share it with anyone.,genuine
+message,"Rs 500.00 debited from A/c XX1234 on 10-Dec at SUPERMART. If not you, call the number on the back of your card.",genuine
+message,Your order #4821 has been shipped and will arrive on Friday. Track it in the app.,genuine
+message,"Hi, are we still meeting for lunch tomorrow at 1?",genuine
+message,Your electricity bill of Rs 820 is due on 15 Dec. Pay on the official app or website.,genuine
+message,Cashback of Rs 20 credited to your wallet.,genuine
+message,Bank staff will never ask for your PIN or OTP. Do not share them with anyone.,genuine
+message,Your appointment with Dr. Rao is confirmed for Monday 10:30 am.,genuine
+message,Reminder: your credit card statement is ready. View it at https://www.hdfcbank.com,genuine
+message,Your Amazon order has been delivered. Rate your experience: https://www.amazon.in/orders,genuine
+message,Your train ticket PNR 1234567890 is confirmed. Check status at https://www.irctc.co.in,genuine
+message,"Rs 1,200 credited to your account XX5678 by salary. Available balance Rs 34,210.",genuine
+message,Use 902417 as your OTP for login. Do not share this code. - MyShop,genuine
+message,Congratulations on your new job! Let's celebrate this weekend.,genuine
+message,Your package is out for delivery today between 2 pm and 6 pm.,genuine
+message,"Dear customer, we have changed our branch timings. We are now open 10 am to 4 pm on Saturdays.",genuine
+message,"Your PIN was changed successfully. If this wasn't you, visit your nearest branch.",genuine
+message,Mom: Please pick up milk on the way home.,genuine
+message,Your SBI card statement is ready. Visit https://www.sbicard.com to view it.,genuine
+message,Please carry your ID proof. Enter your PIN code at the kiosk to check the delivery area.,genuine
+message,Your Paytm payment of Rs 150 to Metro Cafe was successful.,genuine
+message,Your internet plan renews on 20 Dec. Manage it at https://www.airtel.in,genuine
+message,Join our team meeting at 4 pm: https://meet.google.com/abc-defg-hij,genuine
+message,"Never share your password or OTP, even with bank staff.",genuine
+message,Tax return filed successfully. Download the receipt at https://www.incometax.gov.in,genuine
+link,https://www.sbi.co.in/web/personal-banking,genuine
+link,https://www.amazon.in/gp/help/customer,genuine
+link,https://github.com/thara677/TrapLens,genuine
+link,https://netbanking.hdfcbank.com,genuine
+link,https://www.irctc.co.in/nget/train-search,genuine
