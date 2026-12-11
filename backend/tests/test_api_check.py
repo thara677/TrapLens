@@ -79,3 +79,11 @@ def test_link_is_really_checked(client):
 def test_non_link_in_link_mode_gives_400(client):
     r = post(client, {"type": "link", "content": "hello there"})
     assert r.status_code == 400 and "error" in r.get_json()
+
+
+def test_api_replies_are_never_cached_and_have_safe_headers(client):
+    for r in (post(client, {"type": "message", "content": "hi"}),
+              post(client, {"type": "bad"}),
+              client.get("/api/nope")):
+        assert r.headers["Cache-Control"] == "no-store"
+        assert r.headers["X-Content-Type-Options"] == "nosniff"

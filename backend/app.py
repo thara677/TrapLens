@@ -16,6 +16,14 @@ def create_app():
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
 
+    @app.after_request
+    def safe_headers(resp):
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        if request.path.startswith("/api/"):
+            resp.headers["Cache-Control"] = "no-store"  # replies are never cached
+        return resp
+
     @app.post("/api/check")
     def check():
         data = request.get_json(silent=True)  # bad JSON -> None -> 400 below
