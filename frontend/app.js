@@ -126,6 +126,8 @@ let previewObjectUrl = null;
 function selectTab(newType, moveFocus = false) {
   activeType = newType;
   clearError();
+  const tablist = document.querySelector(".tablist");
+  tablist.style.setProperty("--tab-index", String(tabs.findIndex((t) => t.dataset.type === newType)));
 
   tabs.forEach((tab) => {
     const isSelected = tab.dataset.type === newType;
@@ -376,11 +378,21 @@ function renderResult(data) {
 
   // Red flags list
   redFlagsList.textContent = "";
+  const flagsCount = document.getElementById("flags-count");
+  flagsCount.textContent = String(flags.length);
+  flagsCount.hidden = flags.length === 0;
+  document.querySelector(".hover-hint").hidden = !flags.some(
+    (f) => typeof f.match === "string" && f.match.length > 0 && String(data.checked_text || "").includes(f.match)
+  );
   if (flags.length > 0) {
     noFlagsNote.hidden = true;
-    flags.forEach((flag) => {
+    flags.forEach((flag, index) => {
       const item = document.createElement("li");
       item.className = verdictKey === "high_risk" ? "flag-item flag-item-high" : "flag-item";
+      item.dataset.flag = String(index);
+      item.style.setProperty("--i", String(index));
+      item.tabIndex = 0;
+      linkFlagHover(item, index);
 
       if (typeof flag.match === "string" && flag.match.length > 0) {
         const matchTag = document.createElement("span");
@@ -406,8 +418,9 @@ function renderResult(data) {
   const validSteps = steps.filter((stepId) => NEXT_STEP_TEXT[stepId]);
 
   if (validSteps.length > 0) {
-    validSteps.forEach((stepId) => {
+    validSteps.forEach((stepId, index) => {
       const li = document.createElement("li");
+      li.style.setProperty("--i", String(index));
       li.textContent = NEXT_STEP_TEXT[stepId];
       nextStepsList.appendChild(li);
     });
@@ -429,7 +442,7 @@ function renderHighlightedText(container, text, redFlags) {
   container.textContent = "";
 
   const ranges = [];
-  redFlags.forEach((flag) => {
+  redFlags.forEach((flag, flagIndex) => {
     if (!flag || typeof flag.match !== "string" || flag.match.length === 0) {
       return;
     }
@@ -439,7 +452,7 @@ function renderHighlightedText(container, text, redFlags) {
       if (index === -1) {
         break;
       }
-      ranges.push({ start: index, end: index + flag.match.length });
+      ranges.push({ start: index, end: index + flag.match.length, flagIndex });
       searchFrom = index + flag.match.length;
     }
   });
@@ -457,12 +470,14 @@ function renderHighlightedText(container, text, redFlags) {
   });
 
   let cursor = 0;
-  nonOverlapping.forEach(({ start, end }) => {
+  nonOverlapping.forEach(({ start, end, flagIndex }) => {
     if (start > cursor) {
       container.appendChild(document.createTextNode(text.slice(cursor, start)));
     }
     const mark = document.createElement("mark");
     mark.className = "flag-highlight";
+    mark.dataset.flag = String(flagIndex);
+    linkFlagHover(mark, flagIndex);
     mark.textContent = text.slice(start, end);
     container.appendChild(mark);
     cursor = end;
@@ -563,6 +578,10 @@ function showScreen(screenName) {
   const isResult = screenName === "result";
   inputScreen.hidden = isResult;
   resultScreen.hidden = !isResult;
+  const shown = isResult ? resultScreen : inputScreen;
+  shown.classList.remove("card-enter");
+  void shown.offsetWidth; // restart the CSS animation
+  shown.classList.add("card-enter");
 
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (isResult) {
@@ -580,3 +599,137 @@ checkAnotherBtn.addEventListener("click", () => {
   showScreen("input");
 });
 
+
+// ==================== Interactions added with the theme rework ====================
+
+// Hovering, focusing or tapping a warning sign lights up its words in the text, and back.
+function setFlagActive(flagIndex, isActive) {
+  document
+    .querySelectorAll(`[data-flag="${flagIndex}"]`)
+    .forEach((el) => el.classList.toggle("is-active", isActive));
+}
+
+function linkFlagHover(el, flagIndex) {
+  el.addEventListener("mouseenter", () => setFlagActive(flagIndex, true));
+  el.addEventListener("mouseleave", () => setFlagActive(flagIndex, false));
+  el.addEventListener("focus", () => setFlagActive(flagIndex, true));
+  el.addEventListener("blur", () => setFlagActive(flagIndex, false));
+  el.addEventListener("click", () => {
+    const mark = checkedTextBox.querySelector(`mark[data-flag="${flagIndex}"]`);
+    if (mark && el.tagName === "LI") {
+      mark.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+}
+
+// ---- Themes: Sage, Ocean, Dusk (saved on this device only) ----
+const THEMES = ["sage", "ocean", "dusk"];
+const themeButtons = Array.from(document.querySelectorAll("[data-theme-choice]"));
+
+function applyTheme(name, save) {
+  if (!THEMES.includes(name)) return;
+  document.documentElement.setAttribute("data-theme", name);
+  themeButtons.forEach((btn) => {
+    const on = btn.dataset.themeChoice === name;
+    btn.setAttribute("aria-checked", String(on));
+    btn.tabIndex = on ? 0 : -1;
+  });
+  if (save) {
+    try {
+      localStorage.setItem("traplens-theme", name);
+    } catch {
+      /* private mode: theme just isn't remembered */
+    }
+  }
+}
+
+themeButtons.forEach((btn, index) => {
+  btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice, true));
+  btn.addEventListener("keydown", (event) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = themeButtons[(index + step + themeButtons.length) % themeButtons.length];
+    applyTheme(next.dataset.themeChoice, true);
+    next.focus();
+  });
+});
+applyTheme(document.documentElement.getAttribute("data-theme") || "sage", false);
+
+// ---- Character counter ----
+const messageCount = document.getElementById("message-count");
+function updateCount() {
+  const n = messageInput.value.length;
+  messageCount.textContent = `${n} / 5000`;
+  messageCount.classList.toggle("is-near-limit", n > 4500);
+}
+messageInput.addEventListener("input", updateCount);
+
+// ---- Example chips, Paste and Clear ----
+function fillInput(input, text) {
+  input.value = text;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  clearError();
+  input.focus();
+}
+
+document.querySelectorAll("[data-fill]").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    fillInput(document.getElementById(chip.dataset.fill), chip.dataset.example);
+  });
+});
+
+document.querySelectorAll("[data-clear]").forEach((btn) => {
+  btn.addEventListener("click", () => fillInput(document.getElementById(btn.dataset.clear), ""));
+});
+
+document.querySelectorAll("[data-paste-into]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const input = document.getElementById(btn.dataset.pasteInto);
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) fillInput(input, text);
+    } catch {
+      input.focus();
+      showError("Your browser blocked pasting. Press Ctrl + V (or long-press and Paste) instead.");
+    }
+  });
+});
+
+// ---- Ctrl/Cmd + Enter submits ----
+[messageInput, linkInput].forEach((input) => {
+  input.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      checkForm.requestSubmit();
+    }
+  });
+});
+
+// ---- Drag and drop a QR photo ----
+const qrDrop = document.getElementById("qr-drop");
+["dragenter", "dragover"].forEach((type) =>
+  qrDrop.addEventListener(type, (event) => {
+    event.preventDefault();
+    qrDrop.classList.add("is-dragover");
+  })
+);
+["dragleave", "drop"].forEach((type) =>
+  qrDrop.addEventListener(type, () => qrDrop.classList.remove("is-dragover"))
+);
+qrDrop.addEventListener("drop", (event) => {
+  event.preventDefault();
+  const file = event.dataTransfer && event.dataTransfer.files[0];
+  if (!file) return;
+  if (!/^image\/(png|jpeg)$/.test(file.type)) {
+    showError("Please drop a PNG or JPEG photo of the QR code.");
+    return;
+  }
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  qrFileInput.files = dt.files;
+  qrFileInput.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+// Reset the counter when starting over.
+checkAnotherBtn.addEventListener("click", updateCount);

@@ -1,9 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="sage">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TrapLens — Check Before You Click or Pay</title>
+  <script>
+    // Apply the saved theme before the page paints (no flash of the wrong colours).
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("traplens-theme"); } catch (e) {}
+      if (t !== "sage" && t !== "ocean" && t !== "dusk") {
+        t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dusk" : "sage";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,61 +23,60 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <svg class="brand-icon" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <path d="M18 3L5 8.5V17.5C5 25.4 10.55 32.65 18 34.5C25.45 32.65 31 25.4 31 17.5V8.5L18 3Z" fill="#0B3B8C"/>
-          <circle cx="17" cy="17" r="6" stroke="#FFFFFF" stroke-width="2.5"/>
-          <path d="M21.5 21.5L25.5 25.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        <svg class="brand-icon" width="40" height="40" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path class="brand-shield" d="M18 3L5 8.5V17.5C5 25.4 10.55 32.65 18 34.5C25.45 32.65 31 25.4 31 17.5V8.5L18 3Z"/>
+          <circle class="brand-lens" cx="17" cy="17" r="6" stroke-width="2.5"/>
+          <path class="brand-lens" d="M21.5 21.5L25.5 25.5" stroke-width="2.5" stroke-linecap="round"/>
         </svg>
         <div>
           <span class="brand-name">TrapLens</span>
           <p class="brand-tagline">Check before you click or pay</p>
         </div>
       </div>
+
+      <div class="theme-picker" role="radiogroup" aria-label="Colour theme">
+        <button type="button" class="theme-swatch swatch-sage" role="radio" aria-checked="false" data-theme-choice="sage" title="Sage">
+          <span class="sr-only">Sage theme</span>
+        </button>
+        <button type="button" class="theme-swatch swatch-ocean" role="radio" aria-checked="false" data-theme-choice="ocean" title="Ocean">
+          <span class="sr-only">Ocean theme</span>
+        </button>
+        <button type="button" class="theme-swatch swatch-dusk" role="radio" aria-checked="false" data-theme-choice="dusk" title="Dusk">
+          <span class="sr-only">Dusk theme (dark)</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main id="main-content" class="container main-content">
     <!-- ==================== SCREEN 1: INPUT SCREEN ==================== -->
-    <section id="input-screen" class="card" aria-labelledby="input-heading">
+    <section id="input-screen" class="card card-enter" aria-labelledby="input-heading">
       <h1 id="input-heading" class="screen-title" tabindex="-1">What feels fishy?</h1>
       <p class="screen-subtitle">Pick what you received. We will check it for warning signs.</p>
 
       <!-- Three tabs: Message, Link, QR -->
       <div class="tablist" role="tablist" aria-label="What do you want to check?">
-        <button
-          type="button"
-          id="tab-message"
-          class="tab-btn"
-          role="tab"
-          aria-selected="true"
-          aria-controls="panel-message"
-          data-type="message"
-        >
-          Message
+        <span class="tab-indicator" aria-hidden="true"></span>
+        <button type="button" id="tab-message" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-message" data-type="message">
+          <svg class="tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5.5C4 4.67 4.67 4 5.5 4H18.5C19.33 4 20 4.67 20 5.5V15.5C20 16.33 19.33 17 18.5 17H9L5 20V17H5.5C4.67 17 4 16.33 4 15.5V5.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <span>Message</span>
         </button>
-        <button
-          type="button"
-          id="tab-link"
-          class="tab-btn"
-          role="tab"
-          aria-selected="false"
-          aria-controls="panel-link"
-          tabindex="-1"
-          data-type="link"
-        >
-          Link
+        <button type="button" id="tab-link" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-link" tabindex="-1" data-type="link">
+          <svg class="tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>Link</span>
         </button>
-        <button
-          type="button"
-          id="tab-qr"
-          class="tab-btn"
-          role="tab"
-          aria-selected="false"
-          aria-controls="panel-qr"
-          tabindex="-1"
-          data-type="qr"
-        >
-          QR code
+        <button type="button" id="tab-qr" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-qr" tabindex="-1" data-type="qr">
+          <svg class="tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="2"/>
+            <rect x="14" y="3.5" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="2"/>
+            <rect x="3.5" y="14" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="2"/>
+            <path d="M14 14h3v3h-3zM18 18h2.5v2.5H18z" fill="currentColor"/>
+          </svg>
+          <span>QR code</span>
         </button>
       </div>
 
@@ -83,45 +93,56 @@
 
         <!-- Tab panel 1: Message -->
         <div id="panel-message" class="tab-panel" role="tabpanel" aria-labelledby="tab-message">
-          <label for="message-input" class="field-label">Paste the SMS, WhatsApp, or email message</label>
-          <textarea
-            id="message-input"
-            class="text-input text-area"
-            rows="5"
-            placeholder="Example: Dear customer, your KYC expires today. bit.ly/xxxx"
-            aria-describedby="message-help"
-          ></textarea>
-          <p id="message-help" class="field-help">Copy the full message and paste it above.</p>
+          <div class="label-row">
+            <label for="message-input" class="field-label">Paste the SMS, WhatsApp, or email message</label>
+          </div>
+          <div class="input-wrap">
+            <textarea id="message-input" class="text-input text-area" rows="5" maxlength="5000"
+              placeholder="Example: Dear customer, your KYC expires today. bit.ly/xxxx"
+              aria-describedby="message-help message-count"></textarea>
+            <div class="input-tools">
+              <button type="button" class="tool-btn" data-paste-into="message-input">Paste</button>
+              <button type="button" class="tool-btn" data-clear="message-input">Clear</button>
+              <span id="message-count" class="char-count" aria-live="off">0 / 5000</span>
+            </div>
+          </div>
+          <p id="message-help" class="field-help">Copy the full message and paste it above. Tip: Ctrl + Enter checks it.</p>
+          <div class="examples" aria-label="Try an example">
+            <span class="examples-label">Try an example:</span>
+            <button type="button" class="chip" data-fill="message-input" data-example="SBI ALERT: Your account will be suspended. Verify immediately at http://sbi-kyc-update.com/login and share your OTP.">Fake bank alert</button>
+            <button type="button" class="chip" data-fill="message-input" data-example="Congratulations! You have won Rs 25,00,000 in the lucky draw. Claim your prize at tinyurl.com/win25">Prize SMS</button>
+            <button type="button" class="chip" data-fill="message-input" data-example="Your OTP is 482913. Valid for 10 minutes. Never share it with anyone.">Genuine OTP</button>
+          </div>
         </div>
 
         <!-- Tab panel 2: Link -->
         <div id="panel-link" class="tab-panel" role="tabpanel" aria-labelledby="tab-link" hidden>
           <label for="link-input" class="field-label">Paste the web link</label>
-          <input
-            type="url"
-            id="link-input"
-            class="text-input"
-            placeholder="Example: http://bank-kyc-update.com"
-            autocomplete="off"
-            aria-describedby="link-help"
-          >
-          <p id="link-help" class="field-help">Do not open the link first. Just copy and paste it here.</p>
+          <div class="input-wrap">
+            <input type="url" id="link-input" class="text-input" maxlength="5000"
+              placeholder="Example: http://bank-kyc-update.com" autocomplete="off" spellcheck="false"
+              aria-describedby="link-help">
+            <div class="input-tools">
+              <button type="button" class="tool-btn" data-paste-into="link-input">Paste</button>
+              <button type="button" class="tool-btn" data-clear="link-input">Clear</button>
+            </div>
+          </div>
+          <p id="link-help" class="field-help">Do not open the link first. Just copy and paste it here. We never open it either.</p>
+          <div class="examples" aria-label="Try an example">
+            <span class="examples-label">Try an example:</span>
+            <button type="button" class="chip" data-fill="link-input" data-example="http://sbi-kyc-update.com/login">Lookalike bank site</button>
+            <button type="button" class="chip" data-fill="link-input" data-example="https://www.sbi.co.in/web/personal-banking">Official bank site</button>
+          </div>
         </div>
 
         <!-- Tab panel 3: QR code -->
         <div id="panel-qr" class="tab-panel" role="tabpanel" aria-labelledby="tab-qr" hidden>
           <div class="field-group">
             <span id="qr-file-label" class="field-label">Upload a photo of the QR code</span>
-            <input
-              type="file"
-              id="qr-file"
-              class="sr-only-input"
-              accept="image/*"
-              aria-labelledby="qr-file-label"
-              aria-describedby="qr-file-status"
-            >
-            <label for="qr-file" class="file-picker-box">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <input type="file" id="qr-file" class="sr-only-input" accept="image/png,image/jpeg"
+              aria-labelledby="qr-file-label" aria-describedby="qr-file-status">
+            <label for="qr-file" id="qr-drop" class="file-picker-box">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
                 <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
                 <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
@@ -130,7 +151,7 @@
                 <path d="M14 20H17V21H14V20Z" fill="currentColor"/>
                 <path d="M20 14H21V17H20V14Z" fill="currentColor"/>
               </svg>
-              <span class="file-picker-title">Choose QR code photo</span>
+              <span class="file-picker-title">Choose or drop a QR code photo</span>
               <span id="qr-file-status" class="file-picker-status">No photo chosen yet</span>
             </label>
             <div id="qr-preview-wrap" class="qr-preview-wrap" hidden>
@@ -144,11 +165,11 @@
             <div class="radio-row">
               <label class="radio-card" for="expecting-yes">
                 <input type="radio" id="expecting-yes" name="expecting_money" value="yes">
-                <span>Yes</span>
+                <span class="radio-text"><strong>Yes</strong><small>I was told I'd get money</small></span>
               </label>
               <label class="radio-card" for="expecting-no">
                 <input type="radio" id="expecting-no" name="expecting_money" value="no">
-                <span>No</span>
+                <span class="radio-text"><strong>No</strong><small>I'm paying for something</small></span>
               </label>
             </div>
           </fieldset>
@@ -161,14 +182,12 @@
         </div>
 
         <!-- One main action -->
-        <button type="submit" id="check-btn" class="btn btn-primary">
-          Check now
-        </button>
+        <button type="submit" id="check-btn" class="btn btn-primary">Check now</button>
       </form>
     </section>
 
     <!-- ==================== SCREEN 2: RESULT SCREEN ==================== -->
-    <section id="result-screen" class="card" aria-labelledby="result-heading" hidden>
+    <section id="result-screen" class="card card-enter" aria-labelledby="result-heading" hidden>
       <!-- Verdict banner (Icon + Words + Colour) -->
       <div id="verdict-banner" class="verdict-banner">
         <div id="verdict-icon" class="verdict-icon" aria-hidden="true"></div>
@@ -182,32 +201,24 @@
       <section id="checked-text-section" class="result-section" aria-labelledby="checked-text-heading">
         <h2 id="checked-text-heading" class="section-title">What we checked</h2>
         <div id="checked-text-box" class="checked-text-box"></div>
+        <p class="field-help hover-hint">Point at or tap a warning sign below to see where it is.</p>
       </section>
 
       <!-- QR details (shown only for QR checks) -->
       <section id="qr-details-section" class="result-section" aria-labelledby="qr-details-heading" hidden>
         <h2 id="qr-details-heading" class="section-title">Who gets the money</h2>
         <dl class="qr-details-card">
-          <div class="qr-detail-row">
-            <dt>Name</dt>
-            <dd id="qr-payee-name"></dd>
-          </div>
-          <div class="qr-detail-row">
-            <dt>UPI ID</dt>
-            <dd id="qr-payee-id"></dd>
-          </div>
-          <div class="qr-detail-row">
-            <dt>Amount</dt>
-            <dd id="qr-amount"></dd>
-          </div>
+          <div class="qr-detail-row"><dt>Name</dt><dd id="qr-payee-name"></dd></div>
+          <div class="qr-detail-row"><dt>UPI ID</dt><dd id="qr-payee-id"></dd></div>
+          <div class="qr-detail-row"><dt>Amount</dt><dd id="qr-amount"></dd></div>
         </dl>
       </section>
 
       <!-- Red flags / reasons -->
       <section class="result-section" aria-labelledby="flags-heading">
-        <h2 id="flags-heading" class="section-title">Warning signs found</h2>
+        <h2 id="flags-heading" class="section-title">Warning signs found <span id="flags-count" class="count-badge" hidden></span></h2>
         <ul id="red-flags-list" class="flags-list"></ul>
-        <p id="no-flags-note" class="empty-note" hidden>No common warning signs matched this text.</p>
+        <p id="no-flags-note" class="empty-note" hidden>No common warning signs matched this. That is not a guarantee it is safe.</p>
       </section>
 
       <!-- What to do next -->
@@ -217,14 +228,13 @@
       </section>
 
       <!-- One main action -->
-      <button type="button" id="check-another-btn" class="btn btn-secondary">
-        Check another
-      </button>
+      <button type="button" id="check-another-btn" class="btn btn-secondary">Check another</button>
     </section>
   </main>
 
   <footer class="site-footer container">
     <p>TrapLens helps you spot warning signs. Always confirm money requests directly with your bank or family.</p>
+    <p class="footer-privacy">Nothing you paste or upload is stored.</p>
   </footer>
 
   <script src="app.js"></script>
