@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrapLens — Check Before You Click or Pay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <svg class="brand-icon" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M18 3L5 8.5V17.5C5 25.4 10.55 32.65 18 34.5C25.45 32.65 31 25.4 31 17.5V8.5L18 3Z" fill="#0B3B8C"/>
+          <circle cx="17" cy="17" r="6" stroke="#FFFFFF" stroke-width="2.5"/>
+          <path d="M21.5 21.5L25.5 25.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <span class="brand-name">TrapLens</span>
+          <p class="brand-tagline">Check before you click or pay</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    <!-- ==================== SCREEN 1: INPUT SCREEN ==================== -->
+    <section id="input-screen" class="card" aria-labelledby="input-heading">
+      <h1 id="input-heading" class="screen-title" tabindex="-1">What feels fishy?</h1>
+      <p class="screen-subtitle">Pick what you received. We will check it for warning signs.</p>
+
+      <!-- Three tabs: Message, Link, QR -->
+      <div class="tablist" role="tablist" aria-label="What do you want to check?">
+        <button
+          type="button"
+          id="tab-message"
+          class="tab-btn"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-message"
+          data-type="message"
+        >
+          Message
+        </button>
+        <button
+          type="button"
+          id="tab-link"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-link"
+          tabindex="-1"
+          data-type="link"
+        >
+          Link
+        </button>
+        <button
+          type="button"
+          id="tab-qr"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-qr"
+          tabindex="-1"
+          data-type="qr"
+        >
+          QR code
+        </button>
+      </div>
+
+      <form id="check-form" novalidate>
+        <!-- Error banner for empty inputs or server errors -->
+        <div id="form-error" class="alert-box alert-error" role="alert" hidden>
+          <svg class="alert-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M12 7.5V13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="12" cy="16.5" r="1.25" fill="currentColor"/>
+          </svg>
+          <p id="form-error-text" class="alert-text"></p>
+        </div>
+
+        <!-- Tab panel 1: Message -->
+        <div id="panel-message" class="tab-panel" role="tabpanel" aria-labelledby="tab-message">
+          <label for="message-input" class="field-label">Paste the SMS, WhatsApp, or email message</label>
+          <textarea
+            id="message-input"
+            class="text-input text-area"
+            rows="5"
+            placeholder="Example: Dear customer, your KYC expires today. bit.ly/xxxx"
+            aria-describedby="message-help"
+          ></textarea>
+          <p id="message-help" class="field-help">Copy the full message and paste it above.</p>
+        </div>
+
+        <!-- Tab panel 2: Link -->
+        <div id="panel-link" class="tab-panel" role="tabpanel" aria-labelledby="tab-link" hidden>
+          <label for="link-input" class="field-label">Paste the web link</label>
+          <input
+            type="url"
+            id="link-input"
+            class="text-input"
+            placeholder="Example: http://bank-kyc-update.com"
+            autocomplete="off"
+            aria-describedby="link-help"
+          >
+          <p id="link-help" class="field-help">Do not open the link first. Just copy and paste it here.</p>
+        </div>
+
+        <!-- Tab panel 3: QR code -->
+        <div id="panel-qr" class="tab-panel" role="tabpanel" aria-labelledby="tab-qr" hidden>
+          <div class="field-group">
+            <span id="qr-file-label" class="field-label">Upload a photo of the QR code</span>
+            <input
+              type="file"
+              id="qr-file"
+              class="sr-only-input"
+              accept="image/*"
+              aria-labelledby="qr-file-label"
+              aria-describedby="qr-file-status"
+            >
+            <label for="qr-file" class="file-picker-box">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+                <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+                <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+                <path d="M14 14H17V17H14V14Z" fill="currentColor"/>
+                <path d="M18 18H21V21H18V18Z" fill="currentColor"/>
+                <path d="M14 20H17V21H14V20Z" fill="currentColor"/>
+                <path d="M20 14H21V17H20V14Z" fill="currentColor"/>
+              </svg>
+              <span class="file-picker-title">Choose QR code photo</span>
+              <span id="qr-file-status" class="file-picker-status">No photo chosen yet</span>
+            </label>
+            <div id="qr-preview-wrap" class="qr-preview-wrap" hidden>
+              <img id="qr-preview-img" class="qr-preview-img" alt="Selected QR code photo preview">
+            </div>
+          </div>
+
+          <fieldset class="field-group radio-fieldset">
+            <legend class="field-label">Did someone say you'd receive money?</legend>
+            <p class="field-help">People often get tricked into scanning a QR code to "receive" a prize or refund.</p>
+            <div class="radio-row">
+              <label class="radio-card" for="expecting-yes">
+                <input type="radio" id="expecting-yes" name="expecting_money" value="yes">
+                <span>Yes</span>
+              </label>
+              <label class="radio-card" for="expecting-no">
+                <input type="radio" id="expecting-no" name="expecting_money" value="no">
+                <span>No</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- Loading indicator -->
+        <div id="loading-box" class="loading-box" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Checking for warning signs...</span>
+        </div>
+
+        <!-- One main action -->
+        <button type="submit" id="check-btn" class="btn btn-primary">
+          Check now
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== SCREEN 2: RESULT SCREEN ==================== -->
+    <section id="result-screen" class="card" aria-labelledby="result-heading" hidden>
+      <!-- Verdict banner (Icon + Words + Colour) -->
+      <div id="verdict-banner" class="verdict-banner">
+        <div id="verdict-icon" class="verdict-icon" aria-hidden="true"></div>
+        <div>
+          <h1 id="result-heading" class="verdict-title" tabindex="-1"></h1>
+          <p id="verdict-subtitle" class="verdict-subtitle"></p>
+        </div>
+      </div>
+
+      <!-- Checked text with highlighted matches -->
+      <section id="checked-text-section" class="result-section" aria-labelledby="checked-text-heading">
+        <h2 id="checked-text-heading" class="section-title">What we checked</h2>
+        <div id="checked-text-box" class="checked-text-box"></div>
+      </section>
+
+      <!-- QR details (shown only for QR checks) -->
+      <section id="qr-details-section" class="result-section" aria-labelledby="qr-details-heading" hidden>
+        <h2 id="qr-details-heading" class="section-title">Who gets the money</h2>
+        <dl class="qr-details-card">
+          <div class="qr-detail-row">
+            <dt>Name</dt>
+            <dd id="qr-payee-name"></dd>
+          </div>
+          <div class="qr-detail-row">
+            <dt>UPI ID</dt>
+            <dd id="qr-payee-id"></dd>
+          </div>
+          <div class="qr-detail-row">
+            <dt>Amount</dt>
+            <dd id="qr-amount"></dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Red flags / reasons -->
+      <section class="result-section" aria-labelledby="flags-heading">
+        <h2 id="flags-heading" class="section-title">Warning signs found</h2>
+        <ul id="red-flags-list" class="flags-list"></ul>
+        <p id="no-flags-note" class="empty-note" hidden>No common warning signs matched this text.</p>
+      </section>
+
+      <!-- What to do next -->
+      <section id="next-steps-section" class="result-section" aria-labelledby="next-steps-heading">
+        <h2 id="next-steps-heading" class="section-title">What to do next</h2>
+        <ol id="next-steps-list" class="steps-list"></ol>
+      </section>
+
+      <!-- One main action -->
+      <button type="button" id="check-another-btn" class="btn btn-secondary">
+        Check another
+      </button>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <p>TrapLens helps you spot warning signs. Always confirm money requests directly with your bank or family.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
