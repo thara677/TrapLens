@@ -55,7 +55,7 @@ def test_expecting_money_with_upi_is_strong_flag():
     assert r["red_flags"][0]["match"] == "upi://pay"
     assert r["red_flags"][0]["match"] in r["checked_text"]
     assert r["qr"]["payee_id"] == "shop@okbank"
-    assert r["next_steps"] == ["dont_click", "dont_pay", "verify_official", "report_1930"]
+    assert r["next_steps"] == ["dont_pay", "verify_official", "report_1930"]  # no link to tap
 
 
 def test_normal_shop_payment_is_not_flagged():
@@ -111,3 +111,8 @@ def test_route_bad_requests(client):
 def test_route_rejects_oversize(client):
     big = b"\x89PNG\r\n\x1a\n" + b"0" * (5 * 1024 * 1024 + 10)
     assert send(client, big).status_code == 413
+
+
+def test_qr_holding_a_link_still_says_dont_click():
+    r = check_qr("http://sbi-kyc-update.com/x", expecting_money=False)
+    assert "dont_click" in r["next_steps"]

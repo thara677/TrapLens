@@ -21,14 +21,15 @@ def verdict_for(points):
     return "no_warning_signs"  # never "safe": we only know what we looked for
 
 
-def next_steps_for(verdict, flags):
+def next_steps_for(verdict, flags, is_payment_qr=False):
     if verdict == "no_warning_signs":
         return []
-    steps = ["dont_click", "verify_official"]
+    # A UPI payment QR has no link to tap, so "don't click" would be confusing.
+    steps = ["verify_official"] if is_payment_qr else ["dont_click", "verify_official"]
     if verdict == "high_risk":
         steps.append("report_1930")
     if any(f.id in ("prize_bait", "asks_secret", "lookalike_domain", "qr_pays_out") for f in flags):
-        steps.insert(1, "dont_pay")
+        steps.insert(0 if is_payment_qr else 1, "dont_pay")
     return steps
 
 
@@ -39,7 +40,7 @@ def build_reply(input_type, text, flags, qr=None):
         "verdict": verdict,
         "checked_text": text,
         "red_flags": [f._asdict() for f in flags],
-        "next_steps": next_steps_for(verdict, flags),
+        "next_steps": next_steps_for(verdict, flags, is_payment_qr=qr is not None),
         "qr": qr,
     }
 
