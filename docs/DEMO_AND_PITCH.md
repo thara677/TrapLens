@@ -31,9 +31,12 @@ nothing is a black box, and nothing you paste is stored.
 - **Why not machine learning?** We tested one (TF-IDF + logistic regression,
   `backend/ml.py`). On our examples it added 8 false alarms and caught no scam
   the rules missed. It also can't give a reason, and our screen must name one.
-- **How accurate is it?** On our 59 starter examples: 27/29 scams caught, 0/30
-  false alarms. We wrote those ourselves, so treat it as a smoke test. (Replace
-  with the team's real numbers after running `python evaluate.py` on them.)
+- **How accurate is it?** We don't claim a real-world accuracy figure. We have
+  59 scenario tests (29 scam, 30 genuine) that we wrote from common scam types:
+  27/29 scams flagged, 0/30 genuine messages flagged. They show the rules work
+  as designed and guard against regressions. Real scam messages are hard to
+  collect (privacy), so a real-world accuracy number would need a larger
+  study. `python evaluate.py` reports results per source (synthetic or real).
 - **What does it miss?** Scams with no trigger wording ("Hi Mum, new number,
   send money"), fake job offers, and most Hinglish. Said openly in the README.
 - **Privacy?** Nothing stored or logged; links never opened; QR images decoded
@@ -49,4 +52,4 @@ nothing is a black box, and nothing you paste is stored.
 ## Before presenting
 - [ ] Run the demo once on the machine you will present from.
 - [ ] Re-check bank domains in `backend/links.py` (banks are moving to `.bank.in`).
-- [ ] Run `python evaluate.py` on the team's real examples and update numbers.
+- [ ] If you add any real messages (source = real), re-run `python evaluate.py` and update the Q&A.

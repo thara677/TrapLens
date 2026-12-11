@@ -42,8 +42,10 @@ that must not be flagged.
 ## Checking the rules on examples
     python evaluate.py     # reads ../data/examples.csv (type, content, label)
     python ml.py           # cross-validated comparison with the classifier
-`examples.csv` currently holds 59 starter rows written by the developer, so the
-numbers are optimistic. Replace it with the team's real examples and re-run.
+`examples.csv` holds 59 team-written scenario rows (`source` = `synthetic`), so
+the numbers show the rules work as designed, not real-world accuracy. Add real
+messages (blank out names, numbers, accounts) with `source` = `real`; results
+are reported per source.
 
 ## Privacy
 Pasted text and images are never stored or logged, and links are never opened
