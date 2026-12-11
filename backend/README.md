@@ -1,28 +1,64 @@
 # TrapLens backend
 
-Flask API that checks a message or link for scam warning signs.
+Flask API that checks a message, link or UPI QR code for scam warning signs,
+says why, and says what to do next. It also serves `../frontend/`, so the whole
+app runs from one address.
 
 ## Setup (Windows PowerShell)
     cd backend
     python -m venv .venv
     .venv\Scripts\Activate.ps1
     pip install -r requirements.txt
-    python app.py          # http://127.0.0.1:5000
-    python -m pytest       # run tests
+    python app.py          # open http://127.0.0.1:5000
+    python -m pytest       # run all tests
 
-## Status
-- Messages: text rules (`messages.py`) plus link rules on any link inside them.
-- Links: link rules (`links.py`). Scoring is in `scoring.py`.
-- QR: `POST /api/check-qr` (`qr.py`) decodes the image in memory and reads `upi://pay` details.
-- Before the demo, verify the official bank domains in `BRANDS` (`links.py`).
+## API
+| Call | Body | Notes |
+|---|---|---|
+| `POST /api/check` | JSON `{"type": "message"\|"link", "content": "..."}` | max 5000 characters |
+| `POST /api/check-qr` | form: `image` (PNG/JPEG), `expecting_money` (`yes`\|`no`) | max 5 MB |
 
-## Check the rules on examples
+Reply fields: `input_type`, `verdict` (`high_risk`, `suspicious`,
+`no_warning_signs`), `checked_text`, `red_flags` (`id`, `match`, `reason`),
+`next_steps`, `qr` (`payee_id`, `payee_name`, `amount` as a number or `null`).
+Errors are HTTP 400/413 with `{"error": "..."}`. For a UPI QR, `input_type` is
+`"qr"` and `next_steps` leaves out `dont_click` (nothing to tap).
+
+## How it is organised
+| File | Job |
+|---|---|
+| `app.py` | Web only: parse, validate, call, reply |
+| `validation.py`, `config.py` | Input checks and limits |
+| `messages.py` | Message rules (urgency, threat, prize bait, asks for OTP/PIN) |
+| `links.py` | Link rules (shortener, lookalike domain, raw IP, `@`, no https) |
+| `qr.py` | QR decoding, UPI details, the "QR pays out" rule |
+| `scoring.py` | Points -> verdict (strong 5, weak 2; 5+ high, 2-4 suspicious) |
+| `evaluate.py` | Runs `../data/examples.csv`: scams caught, false alarms |
+| `ml.py` | Optional TF-IDF + logistic regression experiment (not used by the API) |
+
+Every rule is a small function with its own tests, including genuine messages
+that must not be flagged.
+
+## Checking the rules on examples
     python evaluate.py     # reads ../data/examples.csv (type, content, label)
-Prints scams caught, false alarms, and each miss with its flags.
-
-## Optional classifier experiment
-    python ml.py           # TF-IDF + logistic regression, numpy only
-Cross-validated comparison against the rules. It is not used by the API.
+    python ml.py           # cross-validated comparison with the classifier
+`examples.csv` currently holds 59 starter rows written by the developer, so the
+numbers are optimistic. Replace it with the team's real examples and re-run.
 
 ## Privacy
-Pasted text is never stored or logged, and links are never opened.
+Pasted text and images are never stored or logged, and links are never opened
+(no network code in the rules). QR images are decoded in memory only. Error
+replies never repeat what the user sent. Debug mode is off.
+
+## Known limits (say these out loud)
+- Rules read wording, so scams with no trigger words are missed (for example
+  "Hi Mum, new number, send money" or fake job offers). The contract has no
+  flag id for these.
+- Hinglish support is a handful of phrases, not full coverage.
+- "No warning signs" never means "safe".
+- Lookalike detection only knows the brands in `BRANDS` (`links.py`). Official
+  domains there were checked by loading each site on 2026-12-11. Banks are
+  moving to `*.bank.in`, so re-check before the demo. A genuine domain missing
+  from the list causes a false alarm.
+- QR reading handles rotation, noise, dim light and small QR codes in big
+  photos; it fails when blur is about half a QR square wide or worse.

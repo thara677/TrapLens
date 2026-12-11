@@ -107,3 +107,26 @@ def test_matching_is_case_insensitive_and_keeps_original_case():
 def test_check_message_rules_returns_one_flag_per_rule():
     flags = check_message_rules("URGENT! Share your OTP. Urgent urgent.")
     assert [f.id for f in flags] == ["asks_secret", "urgency"]
+
+
+# ---- a few Hinglish phrasings ----
+
+@pytest.mark.parametrize("rule,text", [
+    (asks_secret, "Apna OTP batao"),
+    (asks_secret, "Please PIN bhejo abhi"),
+    (threat, "Aapka account band ho jayega"),
+    (prize_bait, "Aap ne inaam jeet liya hai"),
+    (urgency, "Turant update karein"),
+])
+def test_hinglish_flags(rule, text):
+    hit(rule, text)
+
+
+@pytest.mark.parametrize("rule,text", [
+    (asks_secret, "OTP kisi ko mat batao"),
+    (asks_secret, "Bank kabhi aapka PIN nahi poochta."),
+    (urgency, "Abhi aa raha hoon, ghar par milte hain"),
+    (threat, "Mera phone band ho gaya tha"),
+])
+def test_hinglish_ignores_genuine(rule, text):
+    assert rule(text) is None

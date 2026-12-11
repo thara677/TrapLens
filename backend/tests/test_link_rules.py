@@ -81,6 +81,8 @@ def test_lookalike_flags(text):
     "https://www.amazon.in/gp/help", "https://s3.amazonaws.com/f", "https://paytm.com",
     "https://maxis.com", "https://kodak.com", "https://example.com",
     "https://github.com", "https://www.irctc.co.in",
+    "https://www.hdfc.bank.in/", "https://www.icici.bank.in", "https://www.axis.bank.in/sitemap",
+    "https://www.kotak.bank.in", "https://onlinesbi.sbi.bank.in/",
     "Your SBI.Please call us",  # missing space after full stop
 ])
 def test_lookalike_ignores_official_and_unrelated(text):

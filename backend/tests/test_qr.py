@@ -116,3 +116,53 @@ def test_route_rejects_oversize(client):
 def test_qr_holding_a_link_still_says_dont_click():
     r = check_qr("http://sbi-kyc-update.com/x", expecting_money=False)
     assert "dont_click" in r["next_steps"]
+
+
+# ---- real-world picture quality ----
+import cv2
+import numpy as np
+
+
+def _base(module_px=6):
+    img = cv2.QRCodeEncoder.create().encode(UPI)
+    img = cv2.resize(img, None, fx=module_px, fy=module_px, interpolation=cv2.INTER_NEAREST)
+    img = cv2.copyMakeBorder(img, 60, 60, 60, 60, cv2.BORDER_CONSTANT, value=255)
+    return cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+
+
+def _jpg(img, q=50):
+    return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, q])[1].tobytes()
+
+
+def _rotated(img, angle):
+    h, w = img.shape[:2]
+    m = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1)
+    return cv2.warpAffine(img, m, (w, h), borderValue=(255, 255, 255))
+
+
+def test_reads_rotated_noisy_dark_and_blurry_pictures():
+    base = _base()
+    noisy = np.clip(base + np.random.default_rng(1).normal(0, 40, base.shape), 0, 255).astype(np.uint8)
+    cases = {
+        "rotated": _rotated(base, 30),
+        "noisy": noisy,
+        "dark": (base * 0.45).astype(np.uint8),
+        "slightly blurry": cv2.GaussianBlur(base, (0, 0), 2),
+    }
+    for name, img in cases.items():
+        assert decode_qr(_jpg(img)) == UPI, name
+
+
+def test_reads_small_qr_inside_a_large_photo():
+    scene = np.full((3000, 2400, 3), 190, np.uint8)
+    scene[1000:1700, 800:1500] = cv2.resize(_base(), (700, 700))
+    assert decode_qr(_jpg(scene)) == UPI
+
+
+def test_huge_picture_without_qr_fails_fast_and_cleanly():
+    import time
+    noise = np.random.default_rng(3).integers(0, 255, (3000, 4000, 3), dtype=np.uint8)
+    start = time.time()
+    with pytest.raises(QRReadError):
+        decode_qr(_jpg(noise))
+    assert time.time() - start < 10

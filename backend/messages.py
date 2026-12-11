@@ -37,6 +37,8 @@ urgency = _rule(
         r"\burgent(?:ly)?\b",
         r"\bact\s+now\b",
         r"\blast\s+chance\b",
+        r"\bturant\b",                                  # Hinglish: "right away"
+        r"\b24\s+ghante\s+(?:mein|me)\b",              # Hinglish: "within 24 hours"
         r"\bwithin\s+\d+\s+hours?\b",
         # "immediately" only when it pushes you to act (not "call us if unsure")
         r"\b(?:verify|update|pay|click|respond|complete|share|send)\w*\b[^.!?\n]{0,40}\bimmediately\b",
@@ -48,6 +50,7 @@ threat = _rule(
     "Scares you into acting. Real banks and offices don't threaten by SMS.",
     [
         r"\b(?:will|shall)\s+be\s+(?:permanently\s+)?(?:blocked|suspended|disconnected|deactivated|closed|frozen|terminated)\b",
+        r"\b(?:band|block|blocked|suspend)\s+ho\s+jay(?:ega|enga|egi)\b",  # Hinglish
         r"\blegal\s+action\b",
         r"\barrest(?:ed)?\b",
         r"\bcase\s+(?:will\s+be\s+)?filed\b",
@@ -61,6 +64,7 @@ prize_bait = _rule(
         r"\byou(?:'ve|\s+have)\s+won\b",
         r"\blucky\s+draw\b",
         r"\blottery\b",
+        r"\bjeet\s+(?:liya|gaye|chuke)\s+hain?\b",     # Hinglish: "you have won"
         r"\bclaim\s+your\s+(?:prize|reward|gift|winnings|refund)\b",
         r"\bcongratulations\b[^.!?\n]{0,60}\b(?:won|winner|selected)\b",
     ],
@@ -75,11 +79,14 @@ _REQUEST_PATTERNS = [re.compile(p, _F) for p in (
     # "enter your PIN" (needs "your": "Enter OTP 4821 to log in" is normal)
     rf"\b(?:enter|type)\s+your\s+{_SECRET}\b",
     rf"\breply\s+with\s+(?:your\s+)?{_SECRET}\b",
+    # Hinglish: "OTP batao / bhejo / share karo" (words must be adjacent, so
+    # the warning "OTP kisi ko mat batao" is not matched)
+    rf"\b{_SECRET}\s+(?:batao|bataiye|bataye|bhejo|bhejiye|share\s+karo|share\s+kijiye)\b",
 )]
 # Warnings like "Never share your OTP" contain the same words, so we skip a
 # match if a negation appears earlier in the same sentence.
 _NEGATION = re.compile(
-    r"\b(?:never|not|don'?t|dont|no\s+one|nobody|won'?t|will\s+not)\b", _F
+    r"\b(?:never|not|don'?t|dont|no\s+one|nobody|won'?t|will\s+not|mat|nahi|nahin|kabhi)\b", _F
 )
 
 

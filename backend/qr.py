@@ -32,17 +32,51 @@ def decode_qr(image_bytes):
         img = None
     if img is None:
         raise QRReadError("That file isn't a readable image.")
-    text, _points, _ = cv2.QRCodeDetector().detectAndDecode(img)
-    if not text:
-        # Phone photos are often big; a smaller copy sometimes decodes better.
-        h, w = img.shape[:2]
-        if max(h, w) > 800:
-            scale = 800 / max(h, w)
-            small = cv2.resize(img, (int(w * scale), int(h * scale)))
-            text, _points, _ = cv2.QRCodeDetector().detectAndDecode(small)
-    if not text:
-        raise QRReadError("No QR code found. Try a clearer, closer photo.")
-    return text
+    h, w = img.shape[:2]
+    if max(h, w) > 2000:  # cap work per request: huge photos aren't needed
+        k = 2000 / max(h, w)
+        img = cv2.resize(img, (int(w * k), int(h * k)), interpolation=cv2.INTER_AREA)
+    for attempt in _attempts(img):
+        text = _try_decode(attempt)
+        if text:
+            return text
+    raise QRReadError("No QR code found. Try a clearer, closer photo.")
+
+
+def _try_decode(img):
+    """Try two OpenCV detectors; either may succeed where the other fails."""
+    for make in ("QRCodeDetector", "QRCodeDetectorAruco"):
+        detector_cls = getattr(cv2, make, None)
+        if detector_cls is None:
+            continue
+        try:
+            text, _points, _ = detector_cls().detectAndDecode(img)
+        except cv2.error:
+            continue
+        if text:
+            return text
+    return ""
+
+
+def _attempts(img):
+    """Yield the picture in a few cleaned-up versions, cheapest first.
+    Phone photos are often big, blurry or noisy."""
+    yield img
+    h, w = img.shape[:2]
+    if max(h, w) > 800:  # a smaller copy sometimes decodes better
+        k = 800 / max(h, w)
+        small = cv2.resize(img, (int(w * k), int(h * k)), interpolation=cv2.INTER_AREA)
+        yield small
+    else:
+        small = img
+    gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+    yield cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
+    denoised = cv2.fastNlMeansDenoising(gray, None, 20)
+    yield cv2.threshold(denoised, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
+    sharp = cv2.addWeighted(gray, 2.5, cv2.GaussianBlur(gray, (0, 0), 6), -1.5, 0)
+    yield cv2.threshold(sharp, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
+    yield cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                cv2.THRESH_BINARY, 41, 8)
 
 
 def _clean(value, limit=100):

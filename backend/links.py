@@ -23,20 +23,23 @@ SHORTENERS = {
 }
 
 # Brand -> (words that name it, official domains).
-# !! VERIFY every official domain on the bank's own material before the demo
-# (see Ro_brain.md). A genuine domain missing here causes a false alarm.
+# Domains below were checked on 2026-12-11 by loading each site (see README).
+# Banks are moving to *.bank.in, so both old and .bank.in names are listed.
+# A genuine domain missing here causes a false alarm: re-check before the demo.
 BRANDS = {
-    "SBI": (["sbi"], ["sbi.co.in", "onlinesbi.sbi", "onlinesbi.com",
-                      "sbicard.com", "sbilife.co.in", "sbimf.com", "sbi"]),
+    "SBI": (["sbi"], ["sbi.co.in", "onlinesbi.sbi",
+                      "sbicard.com", "sbilife.co.in", "sbimf.com", "sbi",
+                      "sbi.bank.in"]),
     "HDFC Bank": (["hdfc"], ["hdfcbank.com", "hdfc.com", "hdfclife.com",
-                             "hdfcergo.com", "hdfcsec.com", "hdfcfund.com"]),
+                             "hdfcergo.com", "hdfcsec.com", "hdfcfund.com",
+                             "hdfc.bank.in"]),
     "ICICI Bank": (["icici"], ["icicibank.com", "icicidirect.com",
                                "icicilombard.com", "iciciprulife.com",
-                               "icicipruamc.com"]),
+                               "icicipruamc.com", "icici.bank.in"]),
     "Axis Bank": (["axisbank"], ["axisbank.com", "axismf.com",
-                                 "axisdirect.in"]),
-    "Kotak": (["kotak"], ["kotak.com", "kotaksecurities.com"]),
-    "Paytm": (["paytm"], ["paytm.com", "paytmbank.com"]),
+                                 "axisdirect.in", "axis.bank.in"]),
+    "Kotak": (["kotak"], ["kotak.com", "kotaksecurities.com", "kotak.bank.in"]),
+    "Paytm": (["paytm"], ["paytm.com"]),
     "PhonePe": (["phonepe"], ["phonepe.com"]),
     "IRCTC": (["irctc"], ["irctc.co.in"]),
     "Amazon": (["amazon"], ["amazon.in", "amazon.com", "amazonpay.in",
