@@ -6,6 +6,7 @@ highlight it. Rules only read text: they never open links or store anything.
 import re
 
 from flags import Flag
+from links import is_official, parse_urls
 
 _F = re.IGNORECASE
 
@@ -70,6 +71,34 @@ prize_bait = _rule(
     ],
 )
 
+# Money words that, next to a link, mean "pay through this link".
+_PAY_WORDS = [re.compile(p, _F) for p in (
+    r"\bpay\s+(?:here|now|immediately|today|online\s+here|via\s+(?:the\s+|this\s+)?link|at\s+(?:the|this)\s+link)\b",
+    r"\b(?:e-?)?challan\b",
+    r"\b(?:traffic\s+)?fine\s+(?:amount|of|rs\.?|inr|₹)",
+    r"\bfine\s+(?:rs\.?|inr|₹)\s*[\d,]+",
+    r"\bpenalty\b",
+    r"\b(?:pending|outstanding|unpaid|overdue)\s+(?:bill|payment|amount|dues?|fine)\b",
+    r"\brefund\b",
+    r"\bcustoms\s+(?:duty|fee|charges?)\b",
+)]
+
+
+def pay_via_link(text):
+    """Asks for money (fine, bill, refund...) AND gives a link that isn't an
+    official address we know. Real offices ask you to pay in their own app or
+    site, which you open yourself."""
+    unknown = [u for u in parse_urls(text) if not is_official(u.host)]
+    if not unknown:
+        return None
+    m = _first(_PAY_WORDS, text)
+    if not m:
+        return None
+    return Flag("pay_via_link", m.group(0),
+                "Asks you to pay a fine, bill or refund through a link. Pay only "
+                "in the official app or website that you open yourself.")
+
+
 # --- Strong flag (5 points) ------------------------------------------------
 
 _SECRET = r"(?:otp|upi\s*pin|pin(?!\s*code)|cvv|password|passcode)"
@@ -106,7 +135,7 @@ def asks_secret(text):
     return None
 
 
-MESSAGE_RULES = [asks_secret, urgency, threat, prize_bait]
+MESSAGE_RULES = [asks_secret, urgency, threat, prize_bait, pay_via_link]
 
 
 def check_message_rules(text):

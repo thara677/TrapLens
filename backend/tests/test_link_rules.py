@@ -1,6 +1,6 @@
 import pytest
 from links import (at_in_link, check_link_rules, ip_link, lookalike_domain,
-                   no_https, parse_urls, shortened_link)
+                   no_https, parse_urls, risky_ending, shortened_link)
 
 
 def hit(rule, text):
@@ -72,6 +72,8 @@ def test_no_https_flags_only_explicit_http():
     "https://hdfcbank.com.secure-login.top",
     "https://mparivahan.ldop.com/905065/",  # real fake traffic-fine SMS
     "https://echallan-parivahan.xyz/pay", "parivahan.gov.in.challan-pay.top",
+    "https://mparivahanhelps.digital",  # real SMS: brand glued to another word
+    "https://paytmrefundcare.in", "https://icicirewardpoints.top",
 ])
 def test_lookalike_flags(text):
     hit(lookalike_domain, text)
@@ -87,6 +89,8 @@ def test_lookalike_flags(text):
     "https://www.kotak.bank.in", "https://onlinesbi.sbi.bank.in/",
     "https://echallan.parivahan.gov.in/index/accused-challan",
     "https://parivahan.gov.in/parivahan/", "https://vahan.parivahan.gov.in",
+    "https://tnsta.gov.in", "https://morth.nic.in", "https://paytmmall.com",
+    "https://lesbianrights.org", "https://subsidy.example.com",  # "sbi" inside words
     "Your SBI.Please call us",  # missing space after full stop
 ])
 def test_lookalike_ignores_official_and_unrelated(text):
@@ -100,7 +104,7 @@ def test_trailing_punctuation_is_not_part_of_the_match():
 
 def test_check_link_rules_collects_flags():
     ids = [f.id for f in check_link_rules(parse_urls("http://sbi-kyc.xyz/x"))]
-    assert ids == ["lookalike_domain", "no_https"]
+    assert ids == ["lookalike_domain", "no_https", "risky_ending"]
 
 
 @pytest.mark.parametrize("text", ["see shorturl.at/hjk12", "rb.gy/abc", "go to s.id/x.", "t.ly/Zz"])
@@ -110,3 +114,20 @@ def test_shorteners_with_unusual_endings_are_found(text):
 
 def test_shortener_name_inside_another_domain_is_not_matched():
     miss(shortened_link, "visit mybit.ly/x or notbit.ly")
+
+
+@pytest.mark.parametrize("text", [
+    "https://mparivahanhelps.digital", "win-prize.xyz/claim", "https://kyc-update.top/x",
+    "http://refund-desk.icu", "https://my-parcel.online/track",
+])
+def test_risky_ending_flags(text):
+    hit(risky_ending, text)
+
+
+@pytest.mark.parametrize("text", [
+    "https://www.sbi.co.in", "https://www.amazon.in/orders", "https://example.com",
+    "https://www.incometax.gov.in", "https://meet.google.com/abc", "bit.ly/x",
+    "https://topbank.com", "https://xyz.com",  # ending is .com, not .top/.xyz
+])
+def test_risky_ending_ignores_common_endings(text):
+    miss(risky_ending, text)

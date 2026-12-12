@@ -1,5 +1,6 @@
 import pytest
-from messages import asks_secret, check_message_rules, prize_bait, threat, urgency
+from messages import (asks_secret, check_message_rules, pay_via_link, prize_bait,
+                      threat, urgency)
 
 
 def hit(rule, text):
@@ -130,3 +131,39 @@ def test_hinglish_flags(rule, text):
 ])
 def test_hinglish_ignores_genuine(rule, text):
     assert rule(text) is None
+
+
+# --- pay_via_link: money request + a link that isn't a known official site ---
+
+@pytest.mark.parametrize("text", [
+    # the two real SMSes, with personal details removed
+    "Challan No. [number] issued for vehicle [number] for red light jump. "
+    "Fine Rs.1000. View details and pay here: https://mparivahanhelps.digital",
+    "Traffic Violation Notice. Fine Amount: \u20b91,120 You may view "
+    "https://mparivahan.ldop.com/905065/ and verify the violation details.",
+    "Your electricity bill is overdue. Pending bill must be paid at elec-pay.in/x",
+    "Your parcel is held. Pay customs duty at https://indiapost-track.co/pay",
+    "Your refund of Rs 2,340 is ready. Claim at bit.ly/rf234",
+    "Pay now to avoid disconnection: https://power-bill.example.org",
+])
+def test_pay_via_link_flags(text):
+    hit(pay_via_link, text)
+
+
+@pytest.mark.parametrize("text", [
+    # money words but no link: nothing to tap
+    "Your electricity bill of Rs 820 is due on 15 Dec. Pay on the official app or website.",
+    "Refund of Rs 499 processed to your original payment method.",
+    "Fine Rs.500 for parking. Pay at the nearest traffic police station.",
+    # money words, but the link is an official / government address
+    "Your e-challan has been generated. Pay at https://echallan.parivahan.gov.in",
+    "Your refund is being processed. Track it at https://www.amazon.in/orders",
+    "Tax refund issued. Details at https://www.incometax.gov.in",
+    # link but no money request
+    "Join our team meeting at 4 pm: https://meet.google.com/abc-defg-hij",
+    "Your internet plan renews on 20 Dec. Manage it at https://www.airtel.in",
+    # "fine" as an ordinary word
+    "All fine here, see photos at https://photos.example.com/trip",
+])
+def test_pay_via_link_ignores_genuine(text):
+    assert pay_via_link(text) is None, text

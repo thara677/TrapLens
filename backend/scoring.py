@@ -28,7 +28,8 @@ def next_steps_for(verdict, flags, is_payment_qr=False):
     steps = ["verify_official"] if is_payment_qr else ["dont_click", "verify_official"]
     if verdict == "high_risk":
         steps.append("report_1930")
-    if any(f.id in ("prize_bait", "asks_secret", "lookalike_domain", "qr_pays_out") for f in flags):
+    if any(f.id in ("prize_bait", "asks_secret", "lookalike_domain", "qr_pays_out",
+                         "pay_via_link") for f in flags):
         steps.insert(0 if is_payment_qr else 1, "dont_pay")
     return steps
 

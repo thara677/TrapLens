@@ -29,8 +29,8 @@ Errors are HTTP 400/413 with `{"error": "..."}`. For a UPI QR, `input_type` is
 |---|---|
 | `app.py` | Web only: parse, validate, call, reply |
 | `validation.py`, `config.py` | Input checks and limits |
-| `messages.py` | Message rules (urgency, threat, prize bait, asks for OTP/PIN) |
-| `links.py` | Link rules (shortener, lookalike domain, raw IP, `@`, no https) |
+| `messages.py` | Message rules (urgency, threat, prize bait, asks for OTP/PIN, pay through a link) |
+| `links.py` | Link rules (shortener, lookalike domain, raw IP, `@`, no https, risky ending like .xyz) |
 | `qr.py` | QR decoding, UPI details, the "QR pays out" rule |
 | `scoring.py` | Points -> verdict (strong 5, weak 2; 5+ high, 2-4 suspicious) |
 | `evaluate.py` | Runs `../data/examples.csv`: scams caught, false alarms |
@@ -44,8 +44,13 @@ that must not be flagged.
     python ml.py           # cross-validated comparison with the classifier
 `examples.csv` holds 59 team-written scenario rows (`source` = `synthetic`), so
 the numbers show the rules work as designed, not real-world accuracy. It also
-holds 1 real scam (`source` = `real`, a fake e-Challan SMS): it was first missed,
-then caught after Parivahan was added to the brand list. Add real
+holds 2 real scam SMSes (`source` = `real`, fake traffic fines, personal details
+blanked). Both were missed by the first version. We then added Parivahan to the
+brand list, matched brand names glued to other words (`mparivahanhelps`), and
+added two general rules that need no brand list: `pay_via_link` (asks for a
+fine/bill/refund and gives a non-official link) and `risky_ending` (.xyz,
+.top, .digital...). Both real SMSes are now caught; these figures are not an
+unbiased test, because the fixes were made after seeing them. Add real
 messages (blank out names, numbers, accounts) with `source` = `real`; results
 are reported per source.
 
@@ -60,7 +65,8 @@ replies never repeat what the user sent. Debug mode is off.
   flag id for these.
 - Hinglish support is a handful of phrases, not full coverage.
 - "No warning signs" never means "safe".
-- Lookalike detection only knows the brands in `BRANDS` (`links.py`). Official
+- Lookalike detection only knows the brands in `BRANDS` (`links.py`);
+  `pay_via_link` and `risky_ending` give a weaker warning for unknown brands. Official
   domains there were checked by loading each site on 2026-12-11. Banks are
   moving to `*.bank.in`, so re-check before the demo. A genuine domain missing
   from the list causes a false alarm.

@@ -29,15 +29,19 @@ nothing is a black box, and nothing you paste is stored.
 
 ## Likely questions
 - **Why not machine learning?** We tested one (TF-IDF + logistic regression,
-  `backend/ml.py`). On our examples it added 8 false alarms and caught no scam
-  the rules missed. It also can't give a reason, and our screen must name one.
+  `backend/ml.py`). On our examples it caught 1 extra scam out of 31 but
+  added 8 false alarms out of 30 genuine messages. It also can't give a reason, and our screen must name one.
 - **How accurate is it?** We don't claim a real-world accuracy figure. We have
   59 scenario tests (29 scam, 30 genuine) that we wrote from common scam types:
   27/29 scams flagged, 0/30 genuine messages flagged. They show the rules work
-  as designed and guard against regressions. We also tested one real scam SMS
-  (a fake traffic fine linking to `mparivahan.ldop.com`): our first version
-  missed it because Parivahan wasn't in our brand list. Adding it took one line
-  and it is now caught - an honest example of both the limit and the fix. Real scam messages are hard to
+  as designed and guard against regressions. We also tested two real scam SMSes
+  (fake traffic fines linking to `mparivahan.ldop.com` and
+  `mparivahanhelps.digital`). Our first version missed both. Instead of
+  patching each one, we added general rules: brand names hidden inside longer
+  words, "pay a fine/bill/refund through a link", and cheap scam address
+  endings like .digital. Both are now caught, a made-up fine scam with an
+  unknown brand is flagged too, and the 30 genuine messages still raise no
+  alarm. Every miss becomes a test so it can't come back. Real scam messages are hard to
   collect (privacy), so a real-world accuracy number would need a larger
   study. `python evaluate.py` reports results per source (synthetic or real).
 - **What does it miss?** Scams with no trigger wording ("Hi Mum, new number,

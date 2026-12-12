@@ -39,13 +39,14 @@ BRANDS = {
     "Axis Bank": (["axisbank"], ["axisbank.com", "axismf.com",
                                  "axisdirect.in", "axis.bank.in"]),
     "Kotak": (["kotak"], ["kotak.com", "kotaksecurities.com", "kotak.bank.in"]),
-    "Paytm": (["paytm"], ["paytm.com"]),
+    "Paytm": (["paytm"], ["paytm.com", "paytmmall.com", "paytmpayments.com"]),
     "PhonePe": (["phonepe"], ["phonepe.com"]),
     "IRCTC": (["irctc"], ["irctc.co.in"]),
     # Govt transport / e-Challan: fake traffic-fine links are a common scam.
-    # All real services sit under parivahan.gov.in (checked 2026-12-12).
+    # Real services sit under parivahan.gov.in; state transport sites use
+    # gov.in / nic.in, which only government bodies can register.
     "Parivahan (e-Challan)": (["parivahan", "mparivahan", "echallan"],
-                              ["parivahan.gov.in"]),
+                              ["parivahan.gov.in", "gov.in", "nic.in"]),
     "Amazon": (["amazon"], ["amazon.in", "amazon.com", "amazonpay.in",
                             "amazonaws.com"]),
 }
@@ -56,7 +57,7 @@ _SUFFIXES = ("", "bank", "net", "online", "card", "pay", "secure", "kyc",
 # "Your SBI.Please call" from being read as a web address.
 _TLDS = ("com|in|co|net|org|info|xyz|top|online|site|club|live|shop|link|app|"
          "bank|sbi|gov|edu|ly|to|me|cc|io|ru|cn|tk|ml|ga|cf|gq|icu|vip|work|"
-         "click|support|store|tech|biz|us|uk")
+         "click|support|store|tech|biz|us|uk|digital")
 
 # Known shorteners are matched by exact name, whatever their ending
 # (shorturl.at, rb.gy, s.id ...), so they don't depend on the _TLDS list.
@@ -184,6 +185,10 @@ def _imitates(host, names):
             for v in _variants(piece):
                 if v in targets:
                     return True
+                # brand glued to other words ("mparivahanhelps"): only for
+                # names of 5+ letters, so "sbi" inside an ordinary word is fine
+                if any(len(n) >= 5 and n in v for n in names):
+                    return True
                 # typo catching only for longer names, so "kodak" != "kotak"
                 if len(v) >= 7 and any(len(t) >= 7 and _distance_le_1(v, t)
                                        for t in targets):
@@ -201,7 +206,37 @@ def lookalike_domain(urls):
     return None
 
 
-LINK_RULES = [lookalike_domain, shortened_link, ip_link, at_in_link, no_https]
+# -- risky_ending --
+# Endings that are very cheap to register and common in scam campaigns.
+# Weak flag only: some honest sites use them too.
+RISKY_ENDINGS = {
+    "xyz", "top", "icu", "digital", "tk", "ml", "ga", "cf", "gq", "click",
+    "vip", "work", "buzz", "cyou", "sbs", "cfd", "rest", "monster", "lol",
+    "online", "site", "support",
+}
+
+
+def risky_ending(urls):
+    for u in urls:
+        if not _is_ip(u.host) and u.host.rsplit(".", 1)[-1] in RISKY_ENDINGS:
+            return _flag("risky_ending", u,
+                         f"Ends in .{u.host.rsplit('.', 1)[-1]}, a cheap web "
+                         "address ending that scammers often use.")
+    return None
+
+
+# Government-only endings: anyone else cannot register these.
+GOVT_DOMAINS = ("gov.in", "nic.in")
+
+
+def is_official(host):
+    """True if host belongs to a known brand or to the government."""
+    return (_is_official(host, GOVT_DOMAINS)
+            or any(_is_official(host, off) for _, off in BRANDS.values()))
+
+
+LINK_RULES = [lookalike_domain, shortened_link, ip_link, at_in_link, no_https,
+              risky_ending]
 
 
 def check_link_rules(urls):
