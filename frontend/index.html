@@ -1,20 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="sage">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TrapLens — Check Before You Click or Pay</title>
-  <script>
-    // Apply the saved theme before the page paints (no flash of the wrong colours).
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem("traplens-theme"); } catch (e) {}
-      if (t !== "sage" && t !== "ocean" && t !== "dusk") {
-        t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dusk" : "sage";
-      }
-      document.documentElement.setAttribute("data-theme", t);
-    })();
-  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -34,17 +23,6 @@
         </div>
       </div>
 
-      <div class="theme-picker" role="radiogroup" aria-label="Colour theme">
-        <button type="button" class="theme-swatch swatch-sage" role="radio" aria-checked="false" data-theme-choice="sage" title="Sage">
-          <span class="sr-only">Sage theme</span>
-        </button>
-        <button type="button" class="theme-swatch swatch-ocean" role="radio" aria-checked="false" data-theme-choice="ocean" title="Ocean">
-          <span class="sr-only">Ocean theme</span>
-        </button>
-        <button type="button" class="theme-swatch swatch-dusk" role="radio" aria-checked="false" data-theme-choice="dusk" title="Dusk">
-          <span class="sr-only">Dusk theme (dark)</span>
-        </button>
-      </div>
     </div>
   </header>
 

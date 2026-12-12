@@ -622,40 +622,6 @@ function linkFlagHover(el, flagIndex) {
   });
 }
 
-// ---- Themes: Sage, Ocean, Dusk (saved on this device only) ----
-const THEMES = ["sage", "ocean", "dusk"];
-const themeButtons = Array.from(document.querySelectorAll("[data-theme-choice]"));
-
-function applyTheme(name, save) {
-  if (!THEMES.includes(name)) return;
-  document.documentElement.setAttribute("data-theme", name);
-  themeButtons.forEach((btn) => {
-    const on = btn.dataset.themeChoice === name;
-    btn.setAttribute("aria-checked", String(on));
-    btn.tabIndex = on ? 0 : -1;
-  });
-  if (save) {
-    try {
-      localStorage.setItem("traplens-theme", name);
-    } catch {
-      /* private mode: theme just isn't remembered */
-    }
-  }
-}
-
-themeButtons.forEach((btn, index) => {
-  btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice, true));
-  btn.addEventListener("keydown", (event) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const next = themeButtons[(index + step + themeButtons.length) % themeButtons.length];
-    applyTheme(next.dataset.themeChoice, true);
-    next.focus();
-  });
-});
-applyTheme(document.documentElement.getAttribute("data-theme") || "sage", false);
-
 // ---- Character counter ----
 const messageCount = document.getElementById("message-count");
 function updateCount() {
