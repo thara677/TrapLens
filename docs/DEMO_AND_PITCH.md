@@ -34,7 +34,10 @@ nothing is a black box, and nothing you paste is stored.
 - **How accurate is it?** We don't claim a real-world accuracy figure. We have
   59 scenario tests (29 scam, 30 genuine) that we wrote from common scam types:
   27/29 scams flagged, 0/30 genuine messages flagged. They show the rules work
-  as designed and guard against regressions. Real scam messages are hard to
+  as designed and guard against regressions. We also tested one real scam SMS
+  (a fake traffic fine linking to `mparivahan.ldop.com`): our first version
+  missed it because Parivahan wasn't in our brand list. Adding it took one line
+  and it is now caught - an honest example of both the limit and the fix. Real scam messages are hard to
   collect (privacy), so a real-world accuracy number would need a larger
   study. `python evaluate.py` reports results per source (synthetic or real).
 - **What does it miss?** Scams with no trigger wording ("Hi Mum, new number,

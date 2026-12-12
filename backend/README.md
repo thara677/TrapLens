@@ -43,7 +43,9 @@ that must not be flagged.
     python evaluate.py     # reads ../data/examples.csv (type, content, label)
     python ml.py           # cross-validated comparison with the classifier
 `examples.csv` holds 59 team-written scenario rows (`source` = `synthetic`), so
-the numbers show the rules work as designed, not real-world accuracy. Add real
+the numbers show the rules work as designed, not real-world accuracy. It also
+holds 1 real scam (`source` = `real`, a fake e-Challan SMS): it was first missed,
+then caught after Parivahan was added to the brand list. Add real
 messages (blank out names, numbers, accounts) with `source` = `real`; results
 are reported per source.
 

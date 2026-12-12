@@ -70,6 +70,8 @@ def test_no_https_flags_only_explicit_http():
     "https://hdfcbnak.com/login", "https://paytrn.com", "amaz0n-offers.in",
     "https://icici-bank-login.xyz", "https://axis-bank.in", "arnazon.in/deal",
     "https://hdfcbank.com.secure-login.top",
+    "https://mparivahan.ldop.com/905065/",  # real fake traffic-fine SMS
+    "https://echallan-parivahan.xyz/pay", "parivahan.gov.in.challan-pay.top",
 ])
 def test_lookalike_flags(text):
     hit(lookalike_domain, text)
@@ -83,6 +85,8 @@ def test_lookalike_flags(text):
     "https://github.com", "https://www.irctc.co.in",
     "https://www.hdfc.bank.in/", "https://www.icici.bank.in", "https://www.axis.bank.in/sitemap",
     "https://www.kotak.bank.in", "https://onlinesbi.sbi.bank.in/",
+    "https://echallan.parivahan.gov.in/index/accused-challan",
+    "https://parivahan.gov.in/parivahan/", "https://vahan.parivahan.gov.in",
     "Your SBI.Please call us",  # missing space after full stop
 ])
 def test_lookalike_ignores_official_and_unrelated(text):

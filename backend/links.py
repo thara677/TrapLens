@@ -42,6 +42,10 @@ BRANDS = {
     "Paytm": (["paytm"], ["paytm.com"]),
     "PhonePe": (["phonepe"], ["phonepe.com"]),
     "IRCTC": (["irctc"], ["irctc.co.in"]),
+    # Govt transport / e-Challan: fake traffic-fine links are a common scam.
+    # All real services sit under parivahan.gov.in (checked 2026-12-12).
+    "Parivahan (e-Challan)": (["parivahan", "mparivahan", "echallan"],
+                              ["parivahan.gov.in"]),
     "Amazon": (["amazon"], ["amazon.in", "amazon.com", "amazonpay.in",
                             "amazonaws.com"]),
 }
